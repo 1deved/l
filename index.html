@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeautyLau — Cosmeticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lavender: #c9b8e8;
+    --lavender-light: #e8dff5;
+    --lavender-deep: #9b7fd4;
+    --cream: #faf6ee;
+    --cream-dark: #f0e8d8;
+    --ink: #1a1520;
+    --ink-soft: #3d3347;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --white: #ffffff;
+    --shadow: rgba(26,21,32,0.12);
+    --shadow-deep: rgba(26,21,32,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── CURSOR ─── */
+  body { cursor: none; }
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--lavender-deep);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%,-50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--lavender-deep);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    transform: translate(-50%,-50%);
+    opacity: 0.6;
+  }
+  .cursor-ring.hover { width: 56px; height: 56px; opacity: 0.3; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    padding: 20px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.4s ease;
+    background: transparent;
+  }
+  nav.scrolled {
+    background: rgba(250,246,238,0.92);
+    backdrop-filter: blur(12px);
+    padding: 14px 48px;
+    box-shadow: 0 1px 0 rgba(201,168,110,0.2);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--lavender-deep); }
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    font-size: 0.75rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cart {
+    background: none; border: 1px solid var(--lavender-deep);
+    color: var(--lavender-deep);
+    padding: 8px 20px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .nav-cart:hover { background: var(--lavender-deep); color: white; }
+  .cart-count {
+    position: absolute; top: -8px; right: -8px;
+    background: var(--gold); color: white;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500;
+    transition: transform 0.3s;
+  }
+  .cart-count.bump { transform: scale(1.5); }
+  .nav-right { display: flex; align-items: center; gap: 20px; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 120px 64px 80px;
+    position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--lavender-deep); }
+  .hero-sub {
+    font-size: 0.88rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    max-width: 380px;
+    margin-bottom: 48px;
+    letter-spacing: 0.03em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+    padding: 16px 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--lavender-deep); }
+  .btn-ghost {
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: none;
+    padding: 16px 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--gold); }
+
+  .hero-right {
+    position: relative;
+    background: var(--lavender-light);
+    overflow: hidden;
+  }
+  .hero-bg-shape {
+    position: absolute;
+    width: 120%; height: 120%;
+    top: -10%; left: -10%;
+    background: radial-gradient(ellipse at 60% 40%, #e0d4f7 0%, #c9b8e8 40%, #a08cc0 100%);
+    opacity: 0;
+    animation: fadeIn 1.2s 0.2s forwards;
+  }
+  .hero-moon {
+    position: absolute;
+    width: 70%; height: 70%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--cream);
+    border-radius: 50%;
+    clip-path: polygon(0 0, 68% 0, 68% 100%, 0 100%);
+    box-shadow: 20px 0 60px rgba(201,168,110,0.25);
+    opacity: 0;
+    animation: fadeIn 1s 0.6s forwards, floatMoon 6s 1.6s ease-in-out infinite;
+  }
+  .hero-face-line {
+    position: absolute;
+    top: 50%; left: 60%;
+    transform: translate(-50%,-50%);
+    opacity: 0;
+    animation: fadeIn 1s 1s forwards;
+  }
+  .hero-face-line svg { width: 240px; }
+  .hero-stat-row {
+    position: absolute;
+    bottom: 40px; left: 40px;
+    display: flex; gap: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--ink);
+    display: block;
+  }
+  .hero-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ─── MARQUEE ─── */
+  .marquee-section {
+    background: var(--ink);
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    padding: 0 40px;
+    flex-shrink: 0;
+  }
+  .marquee-sep {
+    color: var(--lavender-deep);
+    font-size: 0.5rem;
+  }
+
+  /* ─── SECTION TITLES ─── */
+  .section-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .section-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .section-title em { font-style: italic; color: var(--lavender-deep); }
+  .section-line {
+    width: 40px; height: 1px;
+    background: var(--gold);
+    margin: 20px auto 0;
+  }
+
+  /* ─── PRODUCTS ─── */
+  .products-section {
+    padding: 100px 64px;
+    background: var(--white);
+  }
+  .products-filter {
+    display: flex; gap: 12px;
+    justify-content: center;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 8px 24px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--cream-dark);
+    color: var(--ink-soft);
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .filter-btn.active,
+  .filter-btn:hover {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+  }
+  .product-card {
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px var(--shadow);
+  }
+  .product-badge {
+    position: absolute; top: 16px; left: 16px; z-index: 2;
+    background: var(--lavender-deep);
+    color: white;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+  }
+  .product-img {
+    width: 100%; height: 280px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+    background: var(--lavender-light);
+    position: relative;
+    overflow: hidden;
+  }
+  .product-img-placeholder {
+    width: 100%; height: 280px;
+    background: linear-gradient(135deg, var(--lavender-light) 0%, var(--cream-dark) 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+    transition: transform 0.6s ease;
+  }
+  .product-card:hover .product-img-placeholder { transform: scale(1.04); }
+  .product-img-icon {
+    font-size: 4rem;
+    opacity: 0.3;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--lavender-deep);
+    font-style: italic;
+    font-weight: 300;
+  }
+  .product-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(26,21,32,0.7) 0%, transparent 100%);
+    height: 50%; opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .product-card:hover .product-overlay { opacity: 1; }
+  .product-quick-add {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 20px;
+    display: flex; justify-content: center;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+    z-index: 3;
+  }
+  .product-card:hover .product-quick-add { transform: translateY(0); }
+  .btn-quick-add {
+    background: white;
+    color: var(--ink);
+    border: none;
+    padding: 10px 28px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s;
+  }
+  .btn-quick-add:hover { background: var(--gold); color: white; }
+  .product-info { padding: 20px 20px 24px; }
+  .product-category {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .product-desc {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .product-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .product-price span {
+    font-size: 0.78rem;
+    font-weight: 300;
+    font-family: 'Jost', sans-serif;
+    color: var(--ink-soft);
+  }
+  .btn-add-cart {
+    background: var(--ink);
+    color: white;
+    border: none;
+    width: 40px; height: 40px;
+    cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.3s, transform 0.2s;
+    font-size: 1.1rem;
+  }
+  .btn-add-cart:hover { background: var(--lavender-deep); transform: scale(1.1); }
+
+  /* ─── ABOUT ─── */
+  .about-section {
+    padding: 100px 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    background: var(--cream);
+  }
+  .about-left { position: relative; }
+  .about-img-main {
+    width: 100%; height: 500px;
+    background: linear-gradient(135deg, #d4c5f0 0%, #b09cd8 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-img-deco {
+    position: absolute; bottom: -20px; right: -20px;
+    width: 200px; height: 200px;
+    background: var(--gold-light);
+    z-index: -1;
+  }
+  .about-tag {
+    position: absolute; top: 24px; right: -24px;
+    background: var(--ink);
+    color: white;
+    padding: 16px 24px;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .about-right {}
+  .about-text {
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    letter-spacing: 0.02em;
+  }
+  .about-pillars {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px; margin-top: 40px;
+  }
+  .pillar {
+    padding: 24px;
+    border: 1px solid var(--cream-dark);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .pillar:hover {
+    border-color: var(--lavender);
+    box-shadow: 0 8px 32px var(--shadow);
+  }
+  .pillar-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--lavender);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .pillar-title {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .pillar-text {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ─── CART PANEL ─── */
+  .cart-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,21,32,0.5);
+    z-index: 2000; opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-panel {
+    position: fixed; top: 0; right: 0;
+    width: 420px; max-width: 100vw;
+    height: 100vh;
+    background: var(--white);
+    z-index: 2001;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: -20px 0 60px var(--shadow);
+  }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-header {
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid var(--cream-dark);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  .cart-close {
+    background: none; border: none;
+    cursor: none;
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+    transition: color 0.3s;
+    line-height: 1;
+    padding: 4px;
+  }
+  .cart-close:hover { color: var(--ink); }
+  .cart-items {
+    flex: 1; overflow-y: auto;
+    padding: 24px 32px;
+  }
+  .cart-empty {
+    text-align: center;
+    padding: 60px 0;
+  }
+  .cart-empty-icon {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    color: var(--lavender);
+    display: block;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+  .cart-empty p {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+  .cart-item {
+    display: flex; gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--cream-dark);
+    animation: fadeIn 0.3s ease;
+  }
+  .cart-item-img {
+    width: 72px; height: 72px;
+    background: var(--lavender-light);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--lavender-deep);
+    font-size: 1.2rem;
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .cart-item-cat {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .cart-item-qty {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .qty-btn {
+    background: none;
+    border: 1px solid var(--cream-dark);
+    width: 24px; height: 24px;
+    cursor: none;
+    font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+  .qty-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+  .qty-num {
+    font-size: 0.85rem;
+    font-weight: 400;
+    min-width: 20px;
+    text-align: center;
+  }
+  .cart-item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .cart-remove {
+    background: none; border: none;
+    color: var(--ink-soft); cursor: none;
+    font-size: 0.9rem; padding: 2px;
+    transition: color 0.2s;
+  }
+  .cart-remove:hover { color: #c0392b; }
+  .cart-footer {
+    padding: 24px 32px 32px;
+    border-top: 1px solid var(--cream-dark);
+  }
+  .cart-total-row {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .cart-total-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .cart-total-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .btn-whatsapp {
+    width: 100%;
+    background: #25d366;
+    color: white;
+    border: none;
+    padding: 16px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: background 0.3s;
+    margin-bottom: 12px;
+  }
+  .btn-whatsapp:hover { background: #1da851; }
+  .cart-note {
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    text-align: center;
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.7);
+    padding: 64px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: white;
+    margin-bottom: 16px;
+    display: block;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo span { color: var(--lavender); }
+  .footer-tagline {
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.8;
+    max-width: 280px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.03em;
+  }
+  .footer-heading {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .footer-links a:hover { color: white; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.05em;
+  }
+  .footer-whatsapp {
+    display: flex; align-items: center; gap: 10px;
+    color: #25d366;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: none;
+    transition: opacity 0.3s;
+  }
+  .footer-whatsapp:hover { opacity: 0.8; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: white;
+    padding: 14px 28px;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    z-index: 3000;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes floatMoon {
+    0%, 100% { transform: translate(-50%,-50%) translateY(0); }
+    50% { transform: translate(-50%,-50%) translateY(-12px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+
+  /* ─── REVEAL ON SCROLL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── MOBILE NAV ─── */
+  .nav-burger {
+    display: none;
+    flex-direction: column; gap: 5px;
+    background: none; border: none;
+    cursor: none; padding: 4px;
+  }
+  .nav-burger span {
+    display: block; width: 24px; height: 1px;
+    background: var(--ink);
+    transition: all 0.3s;
+  }
+  .mobile-menu {
+    display: none;
+    position: fixed; inset: 0;
+    background: var(--cream);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 32px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--ink);
+    text-decoration: none;
+    font-style: italic;
+    cursor: none;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--lavender-deep); }
+  .mobile-close {
+    position: absolute; top: 24px; right: 32px;
+    background: none; border: none;
+    font-size: 1.5rem; cursor: none;
+    color: var(--ink);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 120px 40px 60px; }
+    .hero-right { height: 400px; }
+    .about-section { grid-template-columns: 1fr; gap: 48px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links { display: none; }
+    .nav-burger { display: flex; }
+    .hero-left { padding: 100px 24px 48px; }
+    .products-section { padding: 64px 24px; }
+    .about-section { padding: 64px 24px; }
+    footer { padding: 48px 24px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+    .about-tag { display: none; }
+  }
+  @media (max-width: 480px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .about-pillars { grid-template-columns: 1fr; }
+    .hero-stat-row { gap: 24px; }
+  }
+
+  /* Touch / mobile cursor fix */
+  @media (hover: none) {
+    body, * { cursor: auto !important; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Beauty<span>Lau</span></a>
+  <ul class="nav-links">
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cart" onclick="toggleCart()">
+      Carrito
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="nav-burger" id="burgerBtn" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMobile()">&#10005;</button>
+  <a href="#productos" onclick="toggleMobile()">Productos</a>
+  <a href="#nosotros" onclick="toggleMobile()">Nosotros</a>
+  <a href="#contacto" onclick="toggleMobile()">Contacto</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Cosmeticos de Lujo — Colombia</p>
+    <h1 class="hero-title">
+      Tu belleza,<br>
+      nuestra <em>pasion</em>
+    </h1>
+    <p class="hero-sub">
+      Productos cosmeticos cuidadosamente seleccionados para realzar tu belleza natural. Calidad premium, resultados visibles.
+    </p>
+    <div class="hero-cta">
+      <a href="#productos" class="btn-primary">Ver coleccion</a>
+      <a href="#nosotros" class="btn-ghost">Conocer mas</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bg-shape"></div>
+    <div class="hero-moon"></div>
+    <div class="hero-face-line">
+      <svg viewBox="0 0 240 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M180 20 C200 40, 210 80, 190 120 C175 150, 160 160, 150 180 C140 195, 145 210, 130 220 C115 230, 100 225, 90 215" stroke="#1a1520" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M150 60 C140 55, 125 58, 120 68 C115 78, 120 88, 130 90" stroke="#1a1520" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M160 95 C155 100, 155 108, 160 112" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M130 130 C135 125, 148 124, 155 128 C158 130, 157 134, 152 136 C145 138, 133 136, 130 130z" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M170 30 C185 15, 200 10, 220 18 C230 22, 225 30, 215 28" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M185 28 C195 20, 210 15, 225 20" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M210 22 C215 10, 225 8, 235 15" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat">
+        <span class="hero-stat-num">500+</span>
+        <span class="hero-stat-label">Clientas felices</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">100%</span>
+        <span class="hero-stat-label">Natural</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">24h</span>
+        <span class="hero-stat-label">Entrega</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- duplicated for infinite loop -->
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="productos">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">Nuestra coleccion</span>
+    <h2 class="section-title">Productos <em>destacados</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="products-filter reveal">
+    <button class="filter-btn active" data-filter="all">Todos</button>
+    <button class="filter-btn" data-filter="facial">Facial</button>
+    <button class="filter-btn" data-filter="corporal">Corporal</button>
+    <button class="filter-btn" data-filter="cabello">Cabello</button>
+    <button class="filter-btn" data-filter="maquillaje">Maquillaje</button>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <!-- Injected by JS -->
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="nosotros">
+  <div class="about-left reveal">
+    <div class="about-img-main" style="display:flex;align-items:center;justify-content:center;">
+      <svg width="280" height="340" viewBox="0 0 280 340" fill="none">
+        <ellipse cx="140" cy="200" rx="100" ry="130" fill="#c9b8e8" opacity="0.4"/>
+        <ellipse cx="140" cy="190" rx="80" ry="110" fill="#a08cc0" opacity="0.35"/>
+        <path d="M90 140 C90 100, 120 70, 140 70 C160 70, 190 100, 190 140 C190 170, 175 185, 175 200 C175 215, 165 230, 140 235 C115 230, 105 215, 105 200 C105 185, 90 170, 90 140z" fill="none" stroke="#1a1520" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="118" cy="130" r="5" fill="#1a1520" opacity="0.5"/>
+        <circle cx="162" cy="130" r="5" fill="#1a1520" opacity="0.5"/>
+        <path d="M125 165 C130 170, 150 170, 155 165" stroke="#1a1520" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+        <path d="M140 70 C130 50, 120 40, 100 35" stroke="#c9a96e" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M100 35 C110 25, 125 22, 130 30" stroke="#c9a96e" stroke-width="1.5" fill="none" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="about-img-deco"></div>
+    <div class="about-tag">BeautyLau</div>
+  </div>
+  <div class="about-right reveal">
+    <span class="section-eyebrow">Nuestra historia</span>
+    <h2 class="section-title" style="text-align:left; margin-bottom:24px;">Belleza con <em>proposito</em></h2>
+    <p class="about-text">
+      BeautyLau nace de la pasion por la belleza autentica y el cuidado personal. Seleccionamos cada producto con atencion al detalle, priorizando formulaciones de calidad que respetan tu piel y el medio ambiente.
+    </p>
+    <p class="about-text">
+      Creemos que la belleza es un ritual, no una obligacion. Por eso ofrecemos productos que transforman tu rutina diaria en un momento de lujo accesible.
+    </p>
+    <div class="about-pillars">
+      <div class="pillar">
+        <span class="pillar-num">01</span>
+        <div class="pillar-title">Calidad Premium</div>
+        <p class="pillar-text">Solo los mejores ingredientes y formulaciones disponibles.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">02</span>
+        <div class="pillar-title">Resultados Reales</div>
+        <p class="pillar-text">Productos probados y avalados por nuestras clientas.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">03</span>
+        <div class="pillar-title">Envio Rapido</div>
+        <p class="pillar-text">Despacho en menos de 24 horas a todo Colombia.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-num">04</span>
+        <div class="pillar-title">Atencion Personal</div>
+        <p class="pillar-text">Te acompanamos en cada paso de tu rutina.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contacto">
+  <div class="footer-grid">
+    <div class="footer-brand reveal">
+      <span class="footer-logo">Beauty<span>Lau</span></span>
+      <p class="footer-tagline">Cosmeticos de calidad para realzar tu belleza natural. Cartagena, Colombia.</p>
+    </div>
+    <div class="reveal">
+      <p class="footer-heading">Navegacion</p>
+      <ul class="footer-links">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#productos">Productos</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <p class="footer-heading">Categorias</p>
+      <ul class="footer-links">
+        <li><a href="#productos">Facial</a></li>
+        <li><a href="#productos">Corporal</a></li>
+        <li><a href="#productos">Cabello</a></li>
+        <li><a href="#productos">Maquillaje</a></li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <p class="footer-heading">Contacto</p>
+      <ul class="footer-links">
+        <li><a href="https://wa.me/573016185403" target="_blank">WhatsApp</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="/cdn-cgi/l/email-protection#d1b3b4b0a4a5a8bdb0a491b6bcb0b8bdffb2bebc">Email</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 BeautyLau Cosmeticos. Todos los derechos reservados.</span>
+    <a href="https://wa.me/573016185403" class="footer-whatsapp" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      +57 301 618 5403
+    </a>
+  </div>
+</footer>
+
+<!-- CART PANEL -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <span class="cart-title">Tu carrito</span>
+    <button class="cart-close" onclick="toggleCart()">&#10005;</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <span class="cart-empty-icon">~</span>
+      <p>Tu carrito esta vacio.<br>Explora nuestra coleccion.</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-num" id="cartTotal">$0</span>
+    </div>
+    <button class="btn-whatsapp" onclick="sendToWhatsApp()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Pedir por WhatsApp
+    </button>
+    <p class="cart-note">Te enviaremos a WhatsApp con el resumen de tu pedido. Confirmacion en minutos.</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── GOOGLE SHEETS CSV URL ───
+// Para cambiar productos: edita tu Google Sheet y los cambios se reflejan automaticamente.
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_KN8sFqAitMAz_RUGN74o-8hnS_UAVD5ivP8_iH_j89WG4r6Ts2I7agmKGdmRyU6ynDyT9Fm6M1gL/pub?gid=0&single=true&output=csv';
+
+const FALLBACK = [
+  {id:1,name:"Suero Vitamina C",category:"facial",categoryLabel:"Facial",desc:"Ilumina y uniforma el tono con vitamina C estabilizada al 15%.",price:85000,badge:"Top ventas",imagen:""},
+  {id:2,name:"Crema Hidratante Rosa",category:"facial",categoryLabel:"Facial",desc:"Hidratacion profunda con extracto de rosa y acido hialuronico.",price:72000,badge:"",imagen:""},
+  {id:3,name:"Aceite Corporal Dorado",category:"corporal",categoryLabel:"Corporal",desc:"Aceite seco luminoso con particulas doradas para piel radiante.",price:68000,badge:"Nuevo",imagen:""},
+  {id:4,name:"Mascarilla de Arcilla",category:"facial",categoryLabel:"Facial",desc:"Purifica poros y controla el brillo con arcilla caolinita pura.",price:55000,badge:"",imagen:""},
+  {id:5,name:"Shampoo Reparador",category:"cabello",categoryLabel:"Cabello",desc:"Proteinas de seda y queratina para cabello brillante y fuerte.",price:62000,badge:"",imagen:""},
+  {id:6,name:"Base Fluida Matte",category:"maquillaje",categoryLabel:"Maquillaje",desc:"Cobertura media-alta con acabado mate de larga duracion 24h.",price:95000,badge:"Favorita",imagen:""},
+  {id:7,name:"Contorno Corporal",category:"corporal",categoryLabel:"Corporal",desc:"Crema reafirmante y reductora con cafeina y retinol.",price:78000,badge:"",imagen:""},
+  {id:8,name:"Mascarilla Capilar",category:"cabello",categoryLabel:"Cabello",desc:"Tratamiento profundo de nutricion e hidratacion intensiva.",price:58000,badge:"Nuevo",imagen:""}
+];
+
+const CAT_MAP = {
+  facial:'facial', Facial:'facial',
+  corporal:'corporal', Corporal:'corporal',
+  cabello:'cabello', Cabello:'cabello',
+  maquillaje:'maquillaje', Maquillaje:'maquillaje'
+};
+
+let PRODUCTS = [];
+let cart = [];
+
+// ─── CURSOR ───
+const cursorEl = document.getElementById('cursor');
+const ringEl = document.getElementById('cursorRing');
+document.addEventListener('mousemove', function(e) {
+  cursorEl.style.left = e.clientX + 'px';
+  cursorEl.style.top = e.clientY + 'px';
+  setTimeout(function() {
+    ringEl.style.left = e.clientX + 'px';
+    ringEl.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.addEventListener('mouseover', function(e) {
+  if (e.target.closest('a,button,[onclick]')) ringEl.classList.add('h');
+});
+document.addEventListener('mouseout', function(e) {
+  if (e.target.closest('a,button,[onclick]')) ringEl.classList.remove('h');
+});
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', function() {
+  document.getElementById('nav').classList.toggle('sc', window.scrollY > 60);
+});
+
+// ─── MARQUEE ───
+(function() {
+  var items = [
+    "Envio en 24 horas", "Productos premium", "100% Natural",
+    "Cruelty free", "Dermatologicamente probado",
+    "Envio a todo Colombia", "BeautyLau Cosmeticos", "Calidad garantizada"
+  ];
+  var track = document.getElementById('marqueeTrack');
+  var h = '';
+  for (var j = 0; j < 4; j++) {
+    items.forEach(function(t) {
+      h += '<span class="marquee-item">' + t + ' <span class="marquee-sep">+</span></span>';
+    });
+  }
+  track.innerHTML = h;
+})();
+
+// ─── CSV PARSER ───
+function parseCSV(text) {
+  var rows = [];
+  var lines = text.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line.trim()) continue;
+    var cols = [], cur = '', inQ = false;
+    for (var k = 0; k < line.length; k++) {
+      var c = line[k];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { cols.push(cur); cur = ''; }
+      else { cur += c; }
+    }
+    cols.push(cur);
+    rows.push(cols.map(function(x) { return x.replace(/^"|"$/g, ''); }));
+  }
+  return rows;
+}
+
+// ─── SKELETON LOADING ───
+function showSkeleton() {
+  var g = document.getElementById('productsGrid');
+  var sk = '';
+  for (var i = 0; i < 4; i++) {
+    sk += '<div class="product-card" style="opacity:.5;pointer-events:none">' +
+      '<div class="product-img-placeholder" style="background:linear-gradient(90deg,#e8dff5 25%,#f5f0fb 50%,#e8dff5 75%);background-size:800px;animation:shimmer 1.2s infinite"></div>' +
+      '<div class="product-info">' +
+        '<div style="height:10px;background:#e8dff5;margin-bottom:10px;width:60%"></div>' +
+        '<div style="height:18px;background:#e0d4f0;margin-bottom:8px;width:80%"></div>' +
+        '<div style="height:10px;background:#e8dff5;width:100%"></div>' +
+      '</div></div>';
+  }
+  g.innerHTML = sk;
+}
+
+// ─── REBUILD FILTERS ───
+function rebuildFilters() {
+  var seen = {}, cats = [];
+  PRODUCTS.forEach(function(p) {
+    if (!seen[p.categoryLabel]) { seen[p.categoryLabel] = true; cats.push(p.categoryLabel); }
+  });
+  var container = document.getElementById('productsFilter');
+  var html = '<button class="filter-btn active" data-filter="all">Todos</button>';
+  cats.forEach(function(c) {
+    html += '<button class="filter-btn" data-filter="' + (CAT_MAP[c] || c.toLowerCase()) + '">' + c + '</button>';
+  });
+  container.innerHTML = html;
+  bindFilters();
+}
+
+function bindFilters() {
+  document.querySelectorAll('.filter-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      renderProducts(this.dataset.filter);
+    });
+  });
+}
+
+// ─── LOAD FROM SHEETS ───
+async function loadProducts() {
+  showSkeleton();
+  try {
+    var res = await fetch(CSV_URL);
+    if (!res.ok) throw new Error('fetch failed');
+    var text = await res.text();
+    var rows = parseCSV(text);
+    if (rows.length < 2) throw new Error('empty sheet');
+    PRODUCTS = [];
+    rows.slice(1).forEach(function(r, i) {
+      if (!r[0] || !r[0].trim()) return;
+      PRODUCTS.push({
+        id: i + 1,
+        name:          (r[0] || '').trim(),
+        category:      CAT_MAP[(r[1] || '').trim()] || 'facial',
+        categoryLabel: (r[1] || 'Facial').trim(),
+        desc:          (r[2] || '').trim(),
+        price:         parseInt((r[3] || '0').replace(/\D/g, '')) || 0,
+        badge:         (r[4] || '').trim(),
+        imagen:        (r[5] || '').trim()
+      });
+    });
+    rebuildFilters();
+    renderProducts('all');
+  } catch(e) {
+    console.warn('Google Sheets no disponible, usando productos de ejemplo:', e.message);
+    PRODUCTS = FALLBACK;
+    renderProducts('all');
+  }
+}
+
+// ─── FORMAT PRICE ───
+function fmtPrice(p) {
+  return '$' + p.toLocaleString('es-CO');
+}
+
+// ─── RENDER PRODUCTS ───
+function renderProducts(filter) {
+  var grid = document.getElementById('productsGrid');
+  var list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(function(p) { return p.category === filter; });
+  if (!list.length) {
+    grid.innerHTML = '<p style="text-align:center;color:var(--ink-s);padding:40px;letter-spacing:.1em;font-size:.85rem">Sin productos en esta categoria.</p>';
+    return;
+  }
+  grid.innerHTML = '';
+  list.forEach(function(p, i) {
+    var card = document.createElement('div');
+    card.className = 'product-card';
+    card.style.animationDelay = (i * 0.07) + 's';
+    var imgHtml = p.imagen
+      ? '<img src="' + p.imagen + '" alt="' + p.name + '" style="width:100%;height:280px;object-fit:cover;display:block;transition:transform .6s">' +
+        '<div class="product-img-placeholder" style="display:none"><span class="product-img-icon">' + p.name[0] + '</span></div>'
+      : '<div class="product-img-placeholder"><span class="product-img-icon">' + p.name[0] + '</span></div>';
+    card.innerHTML =
+      (p.badge ? '<div class="product-badge">' + p.badge + '</div>' : '') +
+      imgHtml +
+      '<div class="product-overlay"></div>' +
+      '<div class="product-quick-add">' +
+        '<button class="btn-quick-add" onclick="addToCart(' + p.id + ')">Agregar al carrito</button>' +
+      '</div>' +
+      '<div class="product-info">' +
+        '<div class="product-category">' + p.categoryLabel + '</div>' +
+        '<div class="product-name">' + p.name + '</div>' +
+        '<div class="product-desc">' + p.desc + '</div>' +
+        '<div class="product-footer">' +
+          '<div class="product-price">' + fmtPrice(p.price) + ' <span>COP</span></div>' +
+          '<button class="btn-add-cart" onclick="addToCart(' + p.id + ')" title="Agregar">+</button>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+bindFilters();
+loadProducts();
+
+// ─── ADD TO CART ───
+function addToCart(id) {
+  var p = PRODUCTS.find(function(x) { return x.id === id; });
+  if (!p) return;
+  var ex = cart.find(function(x) { return x.id === id; });
+  if (ex) { ex.qty++; } else { cart.push(Object.assign({}, p, {qty: 1})); }
+  updateCartUI();
+  showToast(p.name + ' agregado al carrito');
+  bumpCount();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(function(x) { return x.id !== id; });
+  updateCartUI();
+}
+
+function changeQty(id, d) {
+  var it = cart.find(function(x) { return x.id === id; });
+  if (!it) return;
+  it.qty += d;
+  if (it.qty <= 0) removeFromCart(id); else updateCartUI();
+}
+
+function updateCartUI() {
+  var count = cart.reduce(function(s, x) { return s + x.qty; }, 0);
+  document.getElementById('cartCount').textContent = count;
+  var itemsEl  = document.getElementById('cartItems');
+  var footerEl = document.getElementById('cartFooter');
+  var totalEl  = document.getElementById('cartTotal');
+  if (!cart.length) {
+    itemsEl.innerHTML = '<div class="cart-empty"><span class="cart-empty-icon">~</span><p>Tu carrito esta vacio.<br>Explora nuestra coleccion.</p></div>';
+    footerEl.style.display = 'none';
+    return;
+  }
+  footerEl.style.display = 'block';
+  var html = '', total = 0;
+  cart.forEach(function(it) {
+    total += it.price * it.qty;
+    var thumb = it.imagen
+      ? '<img src="' + it.imagen + '" style="width:100%;height:100%;object-fit:cover">'
+      : it.name[0];
+    html +=
+      '<div class="cart-item">' +
+        '<div class="cart-item-img">' + thumb + '</div>' +
+        '<div class="cart-item-info">' +
+          '<div class="cart-item-name">' + it.name + '</div>' +
+          '<div class="cart-item-cat">' + it.categoryLabel + '</div>' +
+          '<div class="cart-item-qty">' +
+            '<button class="qty-btn" onclick="changeQty(' + it.id + ',-1)">-</button>' +
+            '<span class="qty-num">' + it.qty + '</span>' +
+            '<button class="qty-btn" onclick="changeQty(' + it.id + ',1)">+</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">' +
+          '<span class="cart-item-price">' + fmtPrice(it.price * it.qty) + '</span>' +
+          '<button class="cart-remove" onclick="removeFromCart(' + it.id + ')">&#10005;</button>' +
+        '</div>' +
+      '</div>';
+  });
+  itemsEl.innerHTML = html;
+  totalEl.textContent = fmtPrice(total);
+}
+
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+
+function bumpCount() {
+  var el = document.getElementById('cartCount');
+  el.classList.add('bump');
+  setTimeout(function() { el.classList.remove('bump'); }, 300);
+}
+
+// ─── WHATSAPP ───
+function sendToWhatsApp() {
+  if (!cart.length) return;
+  var msg = 'Hola BeautyLau! Me gustaria hacer el siguiente pedido:\n\n';
+  var total = 0;
+  cart.forEach(function(it) {
+    msg += '• ' + it.name + ' x' + it.qty + ' — ' + fmtPrice(it.price * it.qty) + '\n';
+    total += it.price * it.qty;
+  });
+  msg += '\n*Total: ' + fmtPrice(total) + ' COP*\n\nPor favor confirmarme disponibilidad y metodo de pago. Gracias!';
+  window.open('https://wa.me/573016185403?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ─── TOAST ───
+var toastTimer;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
+}
+
+// ─── MOBILE MENU ───
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ─── SCROLL REVEAL ───
+var revealObs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(function(el) { revealObs.observe(el); });
+</script>
+</body>
+</html>
